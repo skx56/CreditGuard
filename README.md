@@ -36,6 +36,17 @@ flowchart LR
   Balance --> Models["ML Models"]
   Models --> Evaluate["Evaluation and Explainability"]
   Evaluate --> Predictions["Final Predictions"]
+
+  classDef inputs fill:#FEF3C7,stroke:#D97706,color:#78350F,stroke-width:2px;
+  classDef process fill:#DBEAFE,stroke:#2563EB,color:#1E3A8A,stroke-width:2px;
+  classDef data fill:#DCFCE7,stroke:#16A34A,color:#14532D,stroke-width:2px;
+  classDef agent fill:#F3E8FF,stroke:#9333EA,color:#581C87,stroke-width:2px;
+  classDef output fill:#FFE4E6,stroke:#E11D48,color:#881337,stroke-width:2px;
+  class Data inputs;
+  class Preprocess,Features,Balance,Evaluate process;
+  class Models data;
+  class Predictions output;
+  linkStyle default stroke:#64748B,stroke-width:2px;
 ```
 
 ## Technology Stack
