@@ -1,58 +1,60 @@
-# 💳 CreditGuard: Credit Card Fraud Detection System
+# CreditGuard
 
-**CreditGuard** is a machine learning-based system designed to detect fraudulent credit card transactions using supervised learning techniques. The project addresses the critical issue of class imbalance in fraud detection and aims to enhance financial security and risk mitigation in digital payment systems.
+<p align="center">
+<img alt="Python" src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge" />
+  <img alt="Pandas" src="https://img.shields.io/badge/Pandas-150458?style=for-the-badge" />
+  <img alt="scikit-learn" src="https://img.shields.io/badge/scikit--learn-F7931E?style=for-the-badge" />
+  <img alt="XGBoost" src="https://img.shields.io/badge/XGBoost-FF6600?style=for-the-badge" />
+  <img alt="Machine Learning" src="https://img.shields.io/badge/Machine%20Learning-102230?style=for-the-badge" />
+  <img alt="Data Science" src="https://img.shields.io/badge/Data%20Science-1F77B4?style=for-the-badge" />
+</p>
 
-## 📌 Problem Statement
+<p align="center">
+  <strong>A credit-card fraud and default-risk modeling pipeline for imbalanced financial datasets.</strong>
+</p>
 
-Credit card fraud is a major concern for financial institutions and consumers alike. Given the rarity of fraudulent transactions in real-world data, the main challenge lies in building accurate models that can detect fraud despite severe class imbalance.
+CreditGuard provides an end-to-end machine learning workflow for identifying high-risk credit-card behavior. It includes preprocessing, feature engineering, model training, evaluation, project validation, and final prediction artifacts.
 
-## 🧠 ML Approach
+## Core Capabilities
 
-- **Models Used**: Logistic Regression, Random Forest, XGBoost, Support Vector Machines (SVM)
-- **Key Techniques**:
-  - Handling **severely imbalanced data** using **SMOTE** (Synthetic Minority Oversampling Technique)
-  - **Feature scaling** and **data preprocessing** for improved model performance
-  - **Hyperparameter tuning** to optimize model metrics
+- Preprocesses and engineers features from financial tabular data.
+- Trains machine learning models on imbalanced datasets.
+- Evaluates model behavior with explainability-ready tooling.
+- Produces final prediction files and validation scripts.
 
-## ⚙️ Workflow
+## Technical Architecture
 
-1. **Data Cleaning**: Remove nulls, scale numerical features
-2. **Exploratory Data Analysis (EDA)**: Understand feature distributions and correlations
-3. **SMOTE Oversampling**: Balance the dataset for improved learning
-4. **Model Training**: Train and evaluate multiple classification models
-5. **Evaluation**: Use metrics like **Precision**, **Recall**, **F1-score**, **AUC**, and **confusion matrix**
+The project separates source modules for preprocessing, feature engineering, model training, and evaluation. Notebook and CSV artifacts support experimentation and result review.
 
-## 📊 Evaluation Metrics
+## Technology Stack
 
-- **Confusion Matrix**  
-- **Precision-Recall Curve**
-- **ROC-AUC Score**
-- Focused on minimizing **false negatives** to reduce undetected fraud
+- Pandas and NumPy for financial data handling.
+- scikit-learn, XGBoost, and LightGBM for modeling.
+- imbalanced-learn for class imbalance workflows.
+- SHAP and LIME for interpretability support.
+- Plotly, Matplotlib, and Seaborn for analysis visuals.
 
-## 💻 Tech Stack
+## Repository Structure
 
-- Python
-- pandas, numpy
-- scikit-learn
-- imbalanced-learn (SMOTE)
-- matplotlib, seaborn
+- `src/data_preprocessing.py` - Data cleaning and preparation.
+- `src/feature_engineering.py` - Feature construction.
+- `src/model_training.py` - Model training workflow.
+- `src/evaluation.py` - Evaluation utilities.
+- `notebooks/creditcard_default_predictor.ipynb` - Notebook analysis.
+- `validate_project.py` - Project validation script.
 
-## 🚀 How to Run
+## Getting Started
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/sakshamojha56/CreditGuard.git
-   cd CreditGuard
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
 
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   
-  ## ✅ Results
-    Achieved high precision and recall in fraud detection
-    Robust model performance on highly imbalanced datasets
-    Useful for real-world deployment in financial fraud monitoring systems
+```bash
+python validate_project.py
+```
 
-  ## 📄 License
-  This project is licensed under the MIT License.
+## Professional Context
 
+This project demonstrates financial machine learning, class-imbalance handling, model evaluation, and explainability-aware pipeline design.
