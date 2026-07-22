@@ -26,6 +26,18 @@ CreditGuard provides an end-to-end machine learning workflow for identifying hig
 
 The project separates source modules for preprocessing, feature engineering, model training, and evaluation. Notebook and CSV artifacts support experimentation and result review.
 
+## Architecture Diagram
+
+```mermaid
+flowchart LR
+  Data["Credit Card Dataset"] --> Preprocess["Data Preprocessing"]
+  Preprocess --> Features["Feature Engineering"]
+  Features --> Balance["Imbalance Handling"]
+  Balance --> Models["ML Models"]
+  Models --> Evaluate["Evaluation and Explainability"]
+  Evaluate --> Predictions["Final Predictions"]
+```
+
 ## Technology Stack
 
 - Pandas and NumPy for financial data handling.
