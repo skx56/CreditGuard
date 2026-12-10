@@ -53,7 +53,8 @@ class DataPreprocessor:
         expected_cols = {
             'demographic': ['Customer_ID', 'sex', 'education', 'marriage', 'age'],
             'financial': ['LIMIT_BAL', 'AVG_Bill_amt', 'PAY_TO_BILL_ratio'],
-            'payment_status': [f'pay_{i}' for i in range(7)],  # pay_0 to pay_6
+            # This file uses the usual credit-default naming and has no pay_1 column.
+            'payment_status': ['pay_0', 'pay_2', 'pay_3', 'pay_4', 'pay_5', 'pay_6'],
             'bill_amounts': [f'Bill_amt{i}' for i in range(1, 7)],  # Bill_amt1 to 6
             'payment_amounts': [f'pay_amt{i}' for i in range(1, 7)],  # pay_amt1 to 6
             'target': ['next_month_default']
@@ -175,7 +176,7 @@ class DataPreprocessor:
         }
         
         # Check for invalid payment status values
-        pay_cols = [col for col in df.columns if col.startswith('pay_') and col != 'pay_amt']
+        pay_cols = [f"pay_{i}" for i in (0, 2, 3, 4, 5, 6) if f"pay_{i}" in df.columns]
         for col in pay_cols:
             if col in df.columns:
                 invalid_vals = df[~df[col].isin([-2, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9])][col]
@@ -233,7 +234,7 @@ class DataPreprocessor:
         
         # 5. Basic data type conversions
         # Ensure payment status columns are integers
-        pay_cols = [col for col in df_processed.columns if col.startswith('pay_') and '_' not in col[4:]]
+        pay_cols = [f"pay_{i}" for i in (0, 2, 3, 4, 5, 6) if f"pay_{i}" in df_processed.columns]
         for col in pay_cols:
             if col in df_processed.columns:
                 df_processed[col] = df_processed[col].astype(int)

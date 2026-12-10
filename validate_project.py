@@ -15,17 +15,21 @@ def validate_project_structure():
     """Validate that all required directories and files exist."""
     print("🔍 Validating project structure...")
     
-    required_dirs = ['data', 'notebooks', 'src', 'models', 'results']
+    required_dirs = ['data', 'notebooks', 'src', 'web', 'scripts']
     required_files = [
         'README.md',
-        'requirements.txt', 
+        'requirements.txt',
         'PROJECT_SUMMARY.md',
-        '__init__.py',
         'src/__init__.py',
         'src/data_preprocessing.py',
-        'src/feature_engineering.py', 
+        'src/feature_engineering.py',
         'src/model_training.py',
-        'src/evaluation.py'
+        'src/evaluation.py',
+        'scripts/export_scorecard.py',
+        'web/index.html',
+        'web/model.json',
+        'web/app.js',
+        'web/score.js'
     ]
     
     missing_dirs = []
@@ -92,10 +96,12 @@ def validate_modules():
         
         from data_preprocessing import DataPreprocessor
         from feature_engineering import FeatureEngineer
-        from model_training import ModelTrainer
-        from evaluation import ModelEvaluator
+
+        # Touch the classes so a failed import above is the only failure mode.
+        DataPreprocessor()
+        FeatureEngineer()
         
-        print("✅ All modules imported successfully!")
+        print("✅ Preprocessing and feature modules imported successfully!")
         return True
         
     except ImportError as e:
@@ -111,10 +117,7 @@ def validate_notebooks():
     
     notebook_dir = 'notebooks'
     expected_notebooks = [
-        '01_data_exploration.ipynb',
-        '02_feature_engineering.ipynb', 
-        '03_model_development.ipynb',
-        '04_model_evaluation.ipynb'
+        'creditcard_default_predictor.ipynb'
     ]
     
     missing_notebooks = []
@@ -165,31 +168,26 @@ def print_project_summary():
     print("\n" + "="*60)
     print("📋 CREDIT CARD DEFAULT PREDICTION PROJECT")
     print("="*60)
-    print("🎯 Objective: Predict credit card default risk")
-    print("📊 Dataset: 25,249 customers with 26 features")
-    print("🔧 Methods: Feature engineering + ML classification")
-    print("📈 Target: F2 Score >0.75 (emphasizes recall)")
-    print("🏗️ Architecture: Modular Python codebase")
-    print("📓 Documentation: 4 comprehensive notebooks")
-    print("🚀 Status: Production-ready implementation")
+    print("Objective: estimate next-month credit-card default risk")
+    print("Dataset: data/train.csv")
+    print("Public page: web/index.html")
+    print("Scorecard export: python3 scripts/export_scorecard.py")
+    print("Notebook: notebooks/creditcard_default_predictor.ipynb")
     print("="*60)
     
-    print("\n📁 Project Structure:")
-    print("├── data/                  # Training dataset")
-    print("├── notebooks/             # Analysis & modeling")
-    print("├── src/                   # Source code modules")
-    print("├── models/                # Trained model artifacts")
-    print("├── results/               # Predictions & reports")
-    print("├── README.md             # Project documentation")
-    print("├── PROJECT_SUMMARY.md    # Comprehensive summary")
-    print("└── requirements.txt      # Dependencies")
+    print("\nProject structure:")
+    print("├── data/                  # Training and validation files")
+    print("├── notebooks/             # Analysis notebook")
+    print("├── src/                   # Preprocessing, features, training, evaluation")
+    print("├── scripts/               # Scorecard export")
+    print("├── web/                   # Browser scorecard")
+    print("├── README.md")
+    print("└── requirements.txt")
     
-    print("\n🎯 Next Steps:")
-    print("1. Run notebooks in order (01 → 02 → 03 → 04)")
-    print("2. Explore data patterns and feature engineering")
-    print("3. Train and compare multiple models")
-    print("4. Evaluate performance and explainability")
-    print("5. Deploy to production environment")
+    print("\nNext steps:")
+    print("1. Open the scorecard: python3 -m http.server 8000 --bind 127.0.0.1 --directory web")
+    print("2. Read notebooks/creditcard_default_predictor.ipynb")
+    print("3. Use src/ when you want the wider model comparison")
     print("="*60)
 
 def main():

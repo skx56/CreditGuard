@@ -1,0 +1,374 @@
+{
+  "dataset": {
+    "accounts": 25247,
+    "defaultRate": 0.19039885927040837,
+    "medianLimit": 140000.0,
+    "medianAge": 34.0,
+    "missingAges": 126,
+    "ageImputedWith": 34.0
+  },
+  "metrics": {
+    "auc": 0.7692986622781144,
+    "aucWithUtilization": 0.7701567337697475,
+    "brier": 0.12196881856477913,
+    "f2": 0.5936845497019494,
+    "threshold": 0.125,
+    "precision": 0.31242051716829167,
+    "recall": 0.7661122661122661,
+    "accuracy": 0.6342574257425743,
+    "flagRate": 0.46712871287128716,
+    "testAccounts": 5050,
+    "trainAccounts": 20197
+  },
+  "model": {
+    "features": [
+      "log_limit",
+      "age",
+      "late_months",
+      "st_nobill",
+      "st_paid",
+      "st_late1",
+      "st_late2",
+      "st_late3"
+    ],
+    "mean": [
+      11.669291232553144,
+      35.402881616081594,
+      0.785859286032579,
+      0.0929841065504778,
+      0.19166212803881766,
+      0.12071099668267564,
+      0.08115066594048621,
+      0.013021735901371491
+    ],
+    "scale": [
+      0.9393358048666957,
+      9.132931880500937,
+      1.507139047906133,
+      0.29041016249345775,
+      0.39360863394290413,
+      0.3257911170712641,
+      0.2730663570598118,
+      0.11336741284640466
+    ],
+    "coef": [
+      -0.2559198728998097,
+      0.08562138011243077,
+      0.40444191836815796,
+      0.07354512600475147,
+      0.17303087204919804,
+      0.20304037294590557,
+      0.5119483399605351,
+      0.1768426678410229
+    ],
+    "intercept": -1.659874848492875
+  },
+  "importance": [
+    {
+      "key": "st_late2",
+      "label": "Two months late",
+      "coef": 0.5119483399605351
+    },
+    {
+      "key": "late_months",
+      "label": "Late-month count",
+      "coef": 0.40444191836815796
+    },
+    {
+      "key": "log_limit",
+      "label": "Credit limit",
+      "coef": -0.2559198728998097
+    },
+    {
+      "key": "st_late1",
+      "label": "One month late",
+      "coef": 0.20304037294590557
+    },
+    {
+      "key": "st_late3",
+      "label": "Three or more months late",
+      "coef": 0.1768426678410229
+    },
+    {
+      "key": "st_paid",
+      "label": "Paid in full",
+      "coef": 0.17303087204919804
+    },
+    {
+      "key": "age",
+      "label": "Age",
+      "coef": 0.08562138011243077
+    },
+    {
+      "key": "st_nobill",
+      "label": "No balance",
+      "coef": 0.07354512600475147
+    }
+  ],
+  "charts": {
+    "status": [
+      {
+        "id": "revolving",
+        "label": "Revolving, current",
+        "rate": 0.10760243151496013,
+        "count": 12667
+      },
+      {
+        "id": "nobill",
+        "label": "No balance",
+        "rate": 0.11068211068211069,
+        "count": 2331
+      },
+      {
+        "id": "paid",
+        "label": "Paid in full",
+        "rate": 0.14644264675378552,
+        "count": 4821
+      },
+      {
+        "id": "late1",
+        "label": "One month late",
+        "rate": 0.29933993399339937,
+        "count": 3030
+      },
+      {
+        "id": "late2",
+        "label": "Two months late",
+        "rate": 0.6507083536883244,
+        "count": 2047
+      },
+      {
+        "id": "late3",
+        "label": "Three or more months late",
+        "rate": 0.6866096866096866,
+        "count": 351
+      }
+    ],
+    "utilization": [
+      {
+        "id": "Under 20%",
+        "label": "Under 20%",
+        "rate": 0.15400825357801387,
+        "count": 11389
+      },
+      {
+        "id": "20\u201340%",
+        "label": "20\u201340%",
+        "rate": 0.1520752269779507,
+        "count": 3084
+      },
+      {
+        "id": "40\u201360%",
+        "label": "40\u201360%",
+        "rate": 0.20116618075801748,
+        "count": 3087
+      },
+      {
+        "id": "60\u201380%",
+        "label": "60\u201380%",
+        "rate": 0.2227964398507034,
+        "count": 3483
+      },
+      {
+        "id": "80\u2013100%",
+        "label": "80\u2013100%",
+        "rate": 0.2776872964169381,
+        "count": 3684
+      },
+      {
+        "id": "Over 100%",
+        "label": "Over 100%",
+        "rate": 0.3153846153846154,
+        "count": 520
+      }
+    ],
+    "age": [
+      {
+        "id": "21\u201330",
+        "label": "21\u201330",
+        "rate": 0.19406541043967945,
+        "count": 9234
+      },
+      {
+        "id": "31\u201340",
+        "label": "31\u201340",
+        "rate": 0.1729175752289577,
+        "count": 9172
+      },
+      {
+        "id": "41\u201350",
+        "label": "41\u201350",
+        "rate": 0.20092704554615073,
+        "count": 4962
+      },
+      {
+        "id": "51\u201360",
+        "label": "51\u201360",
+        "rate": 0.22743682310469315,
+        "count": 1662
+      },
+      {
+        "id": "61\u201379",
+        "label": "61\u201379",
+        "rate": 0.2488479262672811,
+        "count": 217
+      }
+    ],
+    "education": [
+      {
+        "id": "Graduate school",
+        "label": "Graduate school",
+        "rate": 0.1617712505562973,
+        "count": 8988
+      },
+      {
+        "id": "University",
+        "label": "University",
+        "rate": 0.20909789195186482,
+        "count": 11717
+      },
+      {
+        "id": "High school",
+        "label": "High school",
+        "rate": 0.21312272174969624,
+        "count": 4115
+      },
+      {
+        "id": "Other",
+        "label": "Other",
+        "rate": 0.06088992974238876,
+        "count": 427
+      }
+    ]
+  },
+  "observations": {
+    "status": "Revolving accounts that are current default at 10.8%. Two months late, the rate is 65.1%.",
+    "utilization": "Default rates rise from 15.4% under 20% of the limit to 27.8% between 80% and 100%. The scorecard leaves utilization out. Added beside late payments, it changes holdout AUC by +0.001.",
+    "age": "The quietest band is 31\u201340 at 17.3%. Ages 61\u201379 sit at 24.9%.",
+    "education": "Graduate school defaults at 16.2%, university at 20.9%. The gap is small next to a late payment. Other mixes the remaining codes (427 accounts) and is too uneven to treat as its own risk class."
+  },
+  "cohorts": {
+    "late1|1": {
+      "rate": 0.21596578759800428,
+      "count": 1403
+    },
+    "late1|2": {
+      "rate": 0.2656,
+      "count": 625
+    },
+    "late1|3+": {
+      "rate": 0.437125748502994,
+      "count": 1002
+    },
+    "late2|1": {
+      "rate": 0.5687732342007435,
+      "count": 538
+    },
+    "late2|2": {
+      "rate": 0.6314199395770392,
+      "count": 331
+    },
+    "late2|3+": {
+      "rate": 0.6935483870967742,
+      "count": 1178
+    },
+    "late3|2": {
+      "rate": 0.525,
+      "count": 40
+    },
+    "late3|3+": {
+      "rate": 0.707395498392283,
+      "count": 311
+    },
+    "nobill|0": {
+      "rate": 0.10616740088105726,
+      "count": 2270
+    },
+    "nobill|1": {
+      "rate": 0.23684210526315788,
+      "count": 38
+    },
+    "nobill|2": {
+      "rate": 0.3333333333333333,
+      "count": 21
+    },
+    "nobill|3+": {
+      "rate": 0.5,
+      "count": 2
+    },
+    "paid|0": {
+      "rate": 0.12213175425610659,
+      "count": 4053
+    },
+    "paid|1": {
+      "rate": 0.24242424242424243,
+      "count": 462
+    },
+    "paid|2": {
+      "rate": 0.3010204081632653,
+      "count": 196
+    },
+    "paid|3+": {
+      "rate": 0.36363636363636365,
+      "count": 110
+    },
+    "revolving|0": {
+      "rate": 0.0891914420672409,
+      "count": 10797
+    },
+    "revolving|1": {
+      "rate": 0.17963576158940397,
+      "count": 1208
+    },
+    "revolving|2": {
+      "rate": 0.2289156626506024,
+      "count": 332
+    },
+    "revolving|3+": {
+      "rate": 0.3242424242424242,
+      "count": 330
+    }
+  },
+  "checks": [
+    {
+      "name": "current",
+      "limit": 140000,
+      "age": 34,
+      "late": 0,
+      "status": "revolving",
+      "p": 0.09208221994694675
+    },
+    {
+      "name": "paid",
+      "limit": 180000,
+      "age": 36,
+      "late": 0,
+      "status": "paid",
+      "p": 0.13026811789946133
+    },
+    {
+      "name": "slip",
+      "limit": 80000,
+      "age": 29,
+      "late": 1,
+      "status": "late1",
+      "p": 0.21563130844150186
+    },
+    {
+      "name": "behind",
+      "limit": 50000,
+      "age": 32,
+      "late": 4,
+      "status": "late2",
+      "p": 0.715349262386017
+    },
+    {
+      "name": "severe",
+      "limit": 60000,
+      "age": 47,
+      "late": 5,
+      "status": "late3",
+      "p": 0.7243027754199416
+    }
+  ]
+}

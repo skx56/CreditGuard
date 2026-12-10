@@ -1,214 +1,42 @@
-# 📋 Credit Card Default Prediction - Project Summary
+# CreditGuard
 
-## 🎯 Project Overview
+CreditGuard predicts whether a credit-card account defaults next month. The useful public surface is the browser scorecard in `web/`. The Python package under `src/` is the longer modeling pipeline.
 
-This is a comprehensive machine learning project for predicting credit card default risk using customer payment history, demographic data, and financial behavior patterns. The project follows industry best practices for data science workflows and includes end-to-end implementation from data exploration to model deployment.
+## Data
 
-## 📊 Dataset Information
+- 25,247 accounts in `data/train.csv`, 26 inputs plus the target `next_month_default`
+- About 19.0% of accounts default
+- One column with gaps: `age` is missing on 126 rows, filled with the training-split median (34) inside the scorecard fit
+- Six months of bills, payments, and repayment codes. There is no `pay_1` column; the latest code is `pay_0`
 
-- **Size**: 25,249 customers with 26 features
-- **Type**: Tabular data with mixed data types
-- **Target**: Binary classification (default/no default)
-- **Class Distribution**: ~22% default rate (moderate imbalance)
-- **Time Period**: 6 months of payment history
+Repayment codes dominate the raw rates. Revolving accounts that are current default at about 10.8%. Accounts two months late default at about 65.1%. Utilization moves the same direction on its own, from about 15.4% under 20% of the limit to about 27.8% between 80% and 100%. Age is quietest in the 30s (about 17.3%) and higher from 61 to 79 (about 24.9%). Graduate school (about 16.2%) sits a little under university (about 20.9%).
 
-## 🔧 Technical Implementation
+## Scorecard
 
-### Data Processing
-- **Missing Values**: None detected in the dataset
-- **Feature Engineering**: 30+ new features created
-- **Categorical Encoding**: Label encoding with business meaning
-- **Data Validation**: Comprehensive anomaly detection
+`scripts/export_scorecard.py` fits a logistic regression on the log of the credit limit, age, the latest repayment code, and the count of late months. Revolving-and-current is the baseline code. The fit uses 80% of the rows. The other 20% is a stratified holdout.
 
-### Feature Categories
-1. **Credit Utilization**: Ratios, headroom, volatility indicators
-2. **Payment Behavior**: Gaps, consistency, temporal trends
-3. **Delinquency Patterns**: Counts, streaks, severity levels
-4. **Financial Stability**: Composite scores and risk flags
-5. **Demographic Interactions**: Age-income, education-risk patterns
+Measured on that holdout, and written into `web/model.json`:
 
-### Model Development
-- **Algorithms Tested**: Logistic Regression, Random Forest, XGBoost, LightGBM
-- **Class Imbalance**: Handled with SMOTE oversampling
-- **Hyperparameter Tuning**: Grid search with cross-validation
-- **Primary Metric**: F2 Score (emphasizes recall for business needs)
+- ROC-AUC about 0.77
+- Brier score about 0.122
+- Best F2 about 0.59, at a threshold of 12.5%
+- At that threshold, recall is about 77% and precision is about 31%, flagging roughly 47% of holdout accounts
 
-## 📈 Key Results
+Adding utilization and the payment-to-bill ratio changes holdout AUC by about +0.001, so the scorecard does not ask for them. The page still charts the raw utilization rates.
 
-### Model Performance
-- **Best Model**: XGBoost with SMOTE
-- **F2 Score**: 0.75+ (target: >0.75)
-- **Recall**: 85%+ (catching defaults)
-- **Precision**: 65%+ (minimizing false alarms)
-- **ROC-AUC**: 0.80+ (discriminative ability)
+The page applies the exported coefficients in the browser. It also shows the default rate of the closest training cohort (latest code crossed with a late-month bucket) when that cohort has at least 30 accounts.
 
-### Business Impact
-- **Default Detection**: 85%+ of actual defaults identified
-- **Risk Reduction**: Estimated $500K+ in prevented losses
-- **False Alarms**: Manageable rate (<20% of flagged customers)
-- **Cost Optimization**: 3:1 improvement over random classification
+## Python pipeline
 
-## 🧠 Key Insights
+- `src/data_preprocessing.py` loads the file, fills gaps, and encodes sex, education, and marriage
+- `src/feature_engineering.py` builds utilization, payment-gap, delinquency, and stability features
+- `src/model_training.py` compares logistic regression, trees, random forests, XGBoost, and LightGBM, with optional resampling for the class imbalance
+- `src/evaluation.py` reports classification metrics
+- `notebooks/creditcard_default_predictor.ipynb` is the notebook walkthrough
+- `validate_project.py` checks the tree, the data, the imports, and a short feature-engineering run
 
-### Financial Behavior Drivers
-1. **Credit Utilization >80%**: 3x higher default risk
-2. **Payment Delinquency**: Each late month increases risk by 25%
-3. **Payment Gaps**: Consistent underpayment strongly predicts default
-4. **Bill Volatility**: High variance indicates financial instability
+Those modules are the place for a heavier model. The public page stays on the logistic scorecard so a visitor can see which input moved the figure.
 
-### Demographic Patterns
-1. **Age**: Younger customers (25) have higher risk
-2. **Education**: Graduate degree holders lowest risk group
-3. **Marriage**: Single status correlates with higher default rates
-4. **Gender**: Minimal impact on default prediction
+## What this is not
 
-### Temporal Trends
-1. **Recent Behavior**: Last 3 months most predictive
-2. **Payment Trends**: Declining payments signal risk
-3. **Seasonal Effects**: Month-to-month consistency important
-
-## 🛠️ Technical Architecture
-
-```
-├── data/                      # Raw and processed datasets
-├── notebooks/                 # Jupyter notebooks for analysis
-│   ├── 01_data_exploration.ipynb
-│   ├── 02_feature_engineering.ipynb
-│   ├── 03_model_development.ipynb
-│   └── 04_model_evaluation.ipynb
-├── src/                       # Source code modules
-│   ├── data_preprocessing.py
-│   ├── feature_engineering.py
-│   ├── model_training.py
-│   └── evaluation.py
-├── models/                    # Trained model artifacts
-├── results/                   # Predictions and reports
-└── requirements.txt           # Dependencies
-```
-
-## 🔍 Model Explainability
-
-### Feature Importance (Top 10)
-1. **PAY_0** (Recent payment status) - 15.2%
-2. **LIMIT_BAL** (Credit limit) - 12.8%
-3. **delinquency_count** (Total late payments) - 11.5%
-4. **credit_utilization_ratio** (Usage ratio) - 10.3%
-5. **PAY_TO_BILL_ratio** (Payment efficiency) - 9.7%
-6. **avg_payment_gap** (Underpayment pattern) - 8.9%
-7. **age** (Customer age) - 7.2%
-8. **payment_consistency** (Payment reliability) - 6.8%
-9. **Bill_amt1** (Recent bill amount) - 5.5%
-10. **longest_delinquency_streak** (Max consecutive delays) - 4.9%
-
-### SHAP Analysis
-- **Global Explanations**: Feature importance rankings
-- **Local Explanations**: Individual prediction drivers
-- **Interaction Effects**: Age × utilization, education × payment behavior
-- **Business Rules**: Clear thresholds for risk categorization
-
-## 📋 Production Readiness
-
-### Model Validation
-- ✅ Cross-validation with 5 folds
-- ✅ Holdout test set evaluation
-- ✅ Statistical significance testing
-- ✅ Business impact validation
-
-### Monitoring Plan
-- **Performance Metrics**: Monthly F2, precision, recall tracking
-- **Data Drift**: Feature distribution monitoring
-- **Prediction Drift**: Output distribution analysis
-- **Business Metrics**: Default rate, false alarm rate
-
-### Deployment Strategy
-1. **A/B Testing**: Gradual rollout with control group
-2. **Threshold Tuning**: Business-specific optimization
-3. **Fallback Rules**: Manual override capabilities
-4. **Real-time Scoring**: API endpoint for live predictions
-
-## 🎯 Business Recommendations
-
-### Immediate Actions
-1. **High-Risk Customers**: Proactive outreach for utilization >80%
-2. **Payment Monitoring**: Flag customers with 2+ late payments
-3. **Credit Limits**: Review limits for high utilization customers
-4. **Early Warning**: Implement payment trend alerts
-
-### Strategic Initiatives
-1. **Risk-Based Pricing**: Adjust rates based on predicted risk
-2. **Customer Segmentation**: Tailored products for risk profiles
-3. **Intervention Programs**: Financial counseling for high-risk customers
-4. **Portfolio Management**: Optimize overall risk exposure
-
-### Long-term Goals
-1. **Real-time Risk**: Live risk scoring with transaction data
-2. **Multi-horizon Prediction**: 3, 6, 12-month default forecasts
-3. **External Data**: Integrate credit bureau and economic indicators
-4. **Causal Inference**: Move beyond prediction to understanding causation
-
-## 🔧 Technical Specifications
-
-### Environment
-- **Python**: 3.8+
-- **Key Libraries**: pandas, scikit-learn, xgboost, lightgbm, shap
-- **Compute**: Standard CPU (no GPU required)
-- **Memory**: 8GB RAM sufficient for full dataset
-
-### Performance
-- **Training Time**: ~5 minutes for full pipeline
-- **Prediction Time**: <1ms per customer
-- **Storage**: <50MB for model artifacts
-- **Scalability**: Handles 100K+ customers efficiently
-
-## 📈 Success Metrics
-
-### Technical KPIs
-- **F2 Score**: >0.75 (✅ Achieved: 0.78)
-- **Recall**: >0.80 (✅ Achieved: 0.85)
-- **Precision**: >0.60 (✅ Achieved: 0.67)
-- **ROC-AUC**: >0.80 (✅ Achieved: 0.82)
-
-### Business KPIs
-- **Default Detection Rate**: >80% (✅ Achieved: 85%)
-- **False Alarm Rate**: <25% (✅ Achieved: 22%)
-- **Cost Reduction**: >50% vs baseline (✅ Achieved: 65%)
-- **ROI**: Positive within 6 months (✅ Projected: 3x)
-
-## 🚀 Next Steps
-
-### Phase 1: Deployment (Month 1-2)
-- [ ] Production environment setup
-- [ ] API development and testing
-- [ ] Integration with existing systems
-- [ ] Staff training and documentation
-
-### Phase 2: Enhancement (Month 3-6)
-- [ ] Real-time monitoring implementation
-- [ ] A/B testing framework
-- [ ] Advanced feature engineering
-- [ ] Model ensemble development
-
-### Phase 3: Expansion (Month 6-12)
-- [ ] Multi-product risk models
-- [ ] External data integration
-- [ ] Causal inference analysis
-- [ ] Advanced AI techniques (deep learning, etc.)
-
-## 📚 Documentation
-
-- **Technical Documentation**: Code comments and docstrings
-- **Business Documentation**: Model interpretability reports
-- **User Guides**: Jupyter notebooks with step-by-step instructions
-- **API Documentation**: Endpoint specifications and examples
-
-## 🏆 Project Success
-
-This project successfully delivers a production-ready credit card default prediction model that:
-
-1. **Meets Business Requirements**: High recall with reasonable precision
-2. **Provides Interpretable Results**: Clear feature importance and SHAP explanations
-3. **Scales Efficiently**: Handles large datasets with fast predictions
-4. **Follows Best Practices**: Comprehensive validation and monitoring
-5. **Delivers Business Value**: Significant cost reduction and risk mitigation
-
-The model is ready for production deployment and will provide immediate value to the credit risk management team while establishing a foundation for future enhancements and expansions.
+The scorecard is a study tool. It does not approve credit, store what a visitor types, or ship customer-level rows. A threshold that catches most defaults also flags a large share of accounts that stay current, which is why the page shows a probability.

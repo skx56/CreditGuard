@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CreditGuard — next-month default risk</title>
+  <meta name="description" content="Score next-month credit-card default risk from a payment history. An educational scorecard trained on this project's accounts, computed in the browser.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#desk">Skip to the scorecard</a>
+  <header class="site-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <div>
+        <p class="brand-name">CreditGuard</p>
+        <p class="brand-sub">Public risk desk</p>
+      </div>
+    </div>
+    <p class="header-note">Educational scorecard. Computed in the browser. Not a lending decision.</p>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="kicker">01 — Score an account</p>
+      <h1>A payment history, turned into next month’s default risk.</h1>
+      <p class="lede">Set a credit limit, an age, and a repayment record. The percentage is this project’s estimate that an account with that shape defaults next month.</p>
+      <dl class="facts" id="facts">
+        <div>
+          <dt>Accounts</dt>
+          <dd id="fact-accounts">—</dd>
+        </div>
+        <div>
+          <dt>Defaulted next month</dt>
+          <dd id="fact-rate">—</dd>
+        </div>
+        <div>
+          <dt>Holdout AUC</dt>
+          <dd id="fact-auc">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="workspace" id="desk">
+      <div class="livebar" id="livebar">
+        <span id="livebar-band">Scorecard</span>
+        <strong id="livebar-pct">—</strong>
+      </div>
+
+      <div class="desk">
+      <form id="form" autocomplete="off">
+        <div class="presets" id="presets" role="group" aria-label="Example accounts"></div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="limit">Credit limit</label>
+            <output id="limit-value" for="limit">140,000</output>
+          </div>
+          <input id="limit" name="limit" type="range" min="0" max="1000" value="573" aria-describedby="limit-help">
+          <p class="help" id="limit-help">Training-set currency units, from 10,000 to 1,000,000. The scale is logarithmic, so ordinary limits are easier to reach.</p>
+        </div>
+
+        <div class="field">
+          <div class="field-head">
+            <label for="age">Age</label>
+            <output id="age-value" for="age">34</output>
+          </div>
+          <input id="age" name="age" type="range" min="21" max="79" value="34" aria-describedby="age-help">
+          <p class="help" id="age-help">126 missing ages in the file were filled with the training median before the model was fit.</p>
+        </div>
+
+        <fieldset class="field">
+          <legend>Latest repayment</legend>
+          <div class="choices" id="status-choices">
+            <label class="choice">
+              <input type="radio" name="status" value="revolving" checked>
+              <span class="choice-label">Revolving, current</span>
+              <span class="choice-rate" data-rate="revolving"></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="status" value="nobill">
+              <span class="choice-label">No balance</span>
+              <span class="choice-rate" data-rate="nobill"></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="status" value="paid">
+              <span class="choice-label">Paid in full</span>
+              <span class="choice-rate" data-rate="paid"></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="status" value="late1">
+              <span class="choice-label">One month late</span>
+              <span class="choice-rate" data-rate="late1"></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="status" value="late2">
+              <span class="choice-label">Two months late</span>
+              <span class="choice-rate" data-rate="late2"></span>
+            </label>
+            <label class="choice">
+              <input type="radio" name="status" value="late3">
+              <span class="choice-label">Three or more months late</span>
+              <span class="choice-rate" data-rate="late3"></span>
+            </label>
+          </div>
+          <p class="help">The figure beside each code is the raw default rate for that latest status, before age and limit.</p>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend>Late months in the six-month window</legend>
+          <div class="stepper" role="radiogroup" aria-label="Late months out of six">
+            <label class="step"><input type="radio" name="late" value="0" checked><span>0</span></label>
+            <label class="step"><input type="radio" name="late" value="1"><span>1</span></label>
+            <label class="step"><input type="radio" name="late" value="2"><span>2</span></label>
+            <label class="step"><input type="radio" name="late" value="3"><span>3</span></label>
+            <label class="step"><input type="radio" name="late" value="4"><span>4</span></label>
+            <label class="step"><input type="radio" name="late" value="5"><span>5</span></label>
+            <label class="step"><input type="radio" name="late" value="6"><span>6</span></label>
+          </div>
+          <p class="help" id="late-hint">How many of the six recorded months carry a late code. The latest month counts.</p>
+        </fieldset>
+      </form>
+
+      <aside class="score" id="score" aria-live="polite">
+        <p class="score-kicker">Scorecard</p>
+        <p class="pct" id="pct">—</p>
+        <p class="band quiet" id="band">Loading</p>
+        <p class="score-copy" id="score-copy">Reading the training summary.</p>
+        <div class="meter-wrap">
+          <div class="meter" id="meter" role="img" aria-label="Risk meter">
+            <span class="meter-fill" id="meter-fill"></span>
+            <span class="meter-book" id="meter-book"></span>
+          </div>
+        </div>
+        <p class="meter-caption" id="meter-caption"></p>
+        <p class="cohort" id="cohort"></p>
+        <h2 class="why-title">Why this score</h2>
+        <ul class="why" id="why"></ul>
+      </aside>
+      </div>
+    </section>
+
+    <section class="book">
+      <p class="kicker">02 — The book</p>
+      <h2>Where defaults actually clustered.</h2>
+      <p class="section-lede">Each bar is the share of accounts in that group who defaulted the next month. Counts sit behind the labels.</p>
+      <div class="chart-grid" id="charts"></div>
+    </section>
+
+    <section class="method">
+      <p class="kicker">03 — The scorecard</p>
+      <h2>A small model you can read.</h2>
+      <div class="method-grid">
+        <div id="method-copy"></div>
+        <div>
+          <h3>Standardized weights</h3>
+          <p class="help" id="weight-note">Bigger magnitudes move the score more. A negative weight lowers risk when the feature is high.</p>
+          <div class="bars" id="weights"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Nothing you enter is stored or sent. The score is arithmetic on published coefficients.</p>
+    <p>Customer-level rows stay in the project data files and are not part of this page.</p>
+  </footer>
+
+  <noscript>
+    <p class="noscript">This page needs JavaScript to score an account. The score still runs on your machine; nothing is uploaded.</p>
+  </noscript>
+
+  <script src="score.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

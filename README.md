@@ -15,6 +15,8 @@
 
 CreditGuard provides an end-to-end machine learning workflow for identifying high-risk credit-card behavior. It includes preprocessing, feature engineering, model training, evaluation, project validation, and final prediction artifacts.
 
+The scorecard is live at https://creditguard.apps.grok.bot.
+
 ## Core Capabilities
 
 - Preprocesses and engineers features from financial tabular data.
